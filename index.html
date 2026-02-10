@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CapitalView | V22 Platinum</title>
+    <title>CapitalView | V23 Stable</title>
     
     <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
     
     <style>
-        /* === CAPITAL VIEW V22 PLATINUM SYSTEM === */
+        /* === CAPITAL VIEW V23 STABLE SYSTEM === */
         :root {
             --primary: #00bcd4; --brand: #006064; --danger: #ff4444; --success: #00e676;
             --text: #ffffff; --text-dim: #94a3b8; --border: rgba(255, 255, 255, 0.08); --radius: 24px;
@@ -32,8 +32,8 @@
 
         /* MARKET TICKER */
         .market-ticker-wrap { overflow: hidden; white-space: nowrap; background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--border); padding: 10px 0; margin-bottom: 20px; backdrop-filter: blur(5px); }
-        .market-track { display: inline-block; animation: scroll 45s linear infinite; }
-        .ticker-item { display: inline-flex; align-items: center; margin-right: 32px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+        .market-track { display: inline-block; animation: scroll 40s linear infinite; }
+        .ticker-item { display: inline-flex; align-items: center; margin-right: 40px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
         .tick-val { margin-left: 6px; color: #fff; }
         .tick-up { color: var(--success); } .tick-down { color: var(--danger); }
         @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -107,7 +107,7 @@
         .logout-btn { display: block; width: 100%; padding: 16px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border); border-radius: 16px; font-weight: 600; cursor: pointer; margin-top: 20px; font-size: 14px; transition: 0.2s; }
         .logout-btn:hover { background: rgba(255,68,68,0.1); border-color: var(--danger); color: var(--danger); }
 
-        /* Lock Screen (Perfume) */
+        /* Lock Screen */
         .lock-screen { position: fixed; inset: 0; z-index: 999; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; }
         .lock-logo-area { transform: scale(2.5); margin-bottom: 30px; animation: breathe 4s infinite ease-in-out; }
         @keyframes breathe { 0%, 100% { opacity: 0.8; transform: scale(2.5); } 50% { opacity: 1; transform: scale(2.6); filter: drop-shadow(0 0 15px rgba(0,188,212,0.4)); } }
@@ -121,7 +121,7 @@
 
     <script type="text/babel">
         const { useState, useEffect, useMemo } = React;
-        const DB_KEY = 'cv_v22_platinum';
+        const DB_KEY = 'cv_v23_stable';
         const initialData = { user: { name: 'Visitante', photo: null, fixedCosts: 0 }, transactions: [], investments: [], goals: [] };
 
         const formatMoney = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v);
@@ -143,23 +143,44 @@
             LogoCV: () => <svg className="cv-logo" viewBox="0 0 100 100"><defs><linearGradient id="g1"><stop offset="0%" stopColor="#006064"/><stop offset="100%" stopColor="#00bcd4"/></linearGradient></defs><rect x="10" y="10" width="80" height="80" rx="20" fill="url(#g1)"/><path d="M35 35 L35 65 L65 65" stroke="#fff" strokeWidth="8" fill="none" strokeLinecap="round"/><path d="M45 55 L75 25" stroke="#00e676" strokeWidth="6" strokeLinecap="round"/><polygon points="75 25 65 25 75 35" fill="#00e676"/></svg>
         };
 
-        // --- COMPONENTS ---
+        // --- MARKET COMPONENT (SOLUÇÃO ESTÁVEL SEM B3) ---
         const MarketTicker = () => {
             const [data, setData] = useState([]);
             useEffect(() => {
                 const fetchData = async () => {
                     try {
-                        const res1 = await fetch('https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL,BTC-BRL');
-                        const json1 = await res1.json();
-                        const stocks = [{ s: 'IBOV', v: 128500, p: 0.8 }, { s: 'PETR4', v: 42.10, p: 1.5 }, { s: 'VALE3', v: 67.50, p: -0.4 }];
-                        const items = [{ s: 'USD', v: json1.USDBRL.bid, p: parseFloat(json1.USDBRL.pctChange) }, { s: 'BTC', v: json1.BTCBRL.bid, p: parseFloat(json1.BTCBRL.pctChange) }, ...stocks];
-                        setData([...items, ...items]); 
-                    } catch(e) {}
+                        const res = await fetch('https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL,BTC-BRL');
+                        const json = await res.json();
+                        const items = [
+                            { s: '🇺🇸 USD', v: json.USDBRL.bid, p: parseFloat(json.USDBRL.pctChange) },
+                            { s: '🇪🇺 EUR', v: json.EURBRL.bid, p: parseFloat(json.EURBRL.pctChange) },
+                            { s: '₿ BTC', v: json.BTCBRL.bid, p: parseFloat(json.BTCBRL.pctChange) }
+                        ];
+                        // Quadruplicar array para preencher a tela inteira e animar sem espaços vazios
+                        setData([...items, ...items, ...items, ...items]); 
+                    } catch(e) {
+                        console.error('Falha ao carregar cotações');
+                    }
                 };
                 fetchData();
             }, []);
-            if(data.length === 0) return null;
-            return (<div className="market-ticker-wrap"><div className="market-track">{data.map((i, idx) => (<span key={idx} className="ticker-item">{i.s} <span className="tick-val">R$ {parseFloat(i.v).toFixed(2)}</span><span className={i.p>=0?'tick-up':'tick-down'} style={{marginLeft:'4px'}}>{i.p>=0?'▲':'▼'} {Math.abs(i.p).toFixed(2)}%</span></span>))}</div></div>);
+            
+            if(data.length === 0) return null; // Se falhar, esconde sem quebrar o layout
+            
+            return (
+                <div className="market-ticker-wrap">
+                    <div className="market-track">
+                        {data.map((i, idx) => (
+                            <span key={idx} className="ticker-item">
+                                {i.s} <span className="tick-val">R$ {parseFloat(i.v).toFixed(2)}</span>
+                                <span className={i.p >= 0 ? 'tick-up' : 'tick-down'} style={{marginLeft:'4px'}}>
+                                    {i.p >= 0 ? '▲' : '▼'} {Math.abs(i.p).toFixed(2)}%
+                                </span>
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            );
         };
 
         const GaugeCard = ({ pct, val, label, color }) => {
